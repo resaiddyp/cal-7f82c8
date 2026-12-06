@@ -33,8 +33,8 @@ async function fetchLnb() {
   for (let r = 1; r <= 60 && empty < 2; r++) {
     await sleep(2100); // limite gratuite TheSportsDB : 30 requêtes / minute
     let res = await fetch(`${TSDB}/eventsround.php?id=${LNB_LEAGUE}&r=${r}&s=${s}`);
-    // trop de requêtes : on patiente une minute, jusqu'à 3 fois
-    for (let i = 0; res.status === 429 && i < 3; i++) {
+    // trop de requêtes ou serveur indisponible : on patiente une minute, jusqu'à 3 fois
+    for (let i = 0; (res.status === 429 || res.status >= 500) && i < 3; i++) {
       await sleep(61_000);
       res = await fetch(`${TSDB}/eventsround.php?id=${LNB_LEAGUE}&r=${r}&s=${s}`);
     }
@@ -77,6 +77,16 @@ async function readTv(path: string) {
   return { updated: new Date().toISOString(), programmes };
 }
 
+/** Version déjà publiée (PAGES_URL), pour ne pas perdre le calendrier si TheSportsDB flanche. */
+async function previousLnb() {
+  const base = process.env.PAGES_URL;
+  if (!base) return undefined;
+  const res = await fetch(new URL('data/lnb.json', base.endsWith('/') ? base : `${base}/`));
+  if (!res.ok) return undefined;
+  const json = (await res.json()) as { events?: unknown[] };
+  return Array.isArray(json.events) && json.events.length ? json : undefined;
+}
+
 async function main() {
   const xmltv = process.argv[2];
   try {
@@ -84,8 +94,10 @@ async function main() {
     save('lnb.json', lnb);
     console.log(`lnb.json : ${lnb.events.length} matchs (${lnb.season})`);
   } catch (e) {
-    console.warn('lnb.json : échec, fichier vide —', e);
-    save('lnb.json', { updated: null, season: season(), events: [] });
+    const prev = await previousLnb().catch(() => undefined);
+    if (prev) console.warn('lnb.json : échec, version publiée conservée —', e);
+    else console.warn('lnb.json : échec, fichier vide —', e);
+    save('lnb.json', prev ?? { updated: null, season: season(), events: [] });
   }
   try {
     if (!xmltv) throw new Error('aucun guide TV fourni');

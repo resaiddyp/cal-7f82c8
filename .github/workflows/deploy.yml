@@ -26,15 +26,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - id: pages
+        uses: actions/configure-pages@v5
       - name: Guide TV (xmltvfr.fr)
         continue-on-error: true
         run: |
           curl -sSfL --retry 3 -o "$RUNNER_TEMP/xmltv.zip" https://xmltvfr.fr/xmltv/xmltv.zip
           unzip -o -q "$RUNNER_TEMP/xmltv.zip" -d "$RUNNER_TEMP/xmltv"
       - name: Données (Betclic Élite + TV)
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
         run: node scripts/fetch-data.ts "$RUNNER_TEMP/xmltv/xmltv.xml"
       - run: npm run build
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
