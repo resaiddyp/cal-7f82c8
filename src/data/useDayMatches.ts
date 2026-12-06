@@ -28,6 +28,7 @@ function invalidateDay(day: DayKey, only?: Set<string>) {
     const [kind, id, d] = k.split(':');
     if (kind === 'espn') return (!only || only.has(id)) && espnDays.includes(d);
     if (kind === 'el') return !only || [...only].some((c) => competitionById(c)?.provider === 'euroleague');
+    if (kind === 'tsdb') return !only || only.has('betclic');
     if (kind === 'lp') return !only || [...only].some((c) => competitionById(c)?.provider === 'leaguepedia');
     return false;
   });

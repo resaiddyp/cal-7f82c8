@@ -5,3 +5,4 @@ dev-dist
 *.log
 coverage
 *.log
+public/data

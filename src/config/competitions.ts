@@ -1,6 +1,6 @@
 import type { Sport } from '../types';
 
-export type ProviderId = 'espn' | 'euroleague' | 'leaguepedia';
+export type ProviderId = 'espn' | 'euroleague' | 'leaguepedia' | 'tsdb';
 
 export interface Competition {
   id: string;
@@ -38,6 +38,7 @@ const lol = make('lol', 'leaguepedia');
 export const COMPETITIONS: Competition[] = [
   // Basket
   espnBasket({ id: 'nba', name: 'NBA', shortName: 'NBA', params: { path: 'basketball/nba' } }),
+  make('basketball', 'tsdb')({ id: 'betclic', name: 'Betclic Élite', shortName: 'Betclic Élite', params: { league: '4423' } }),
   elBasket({ id: 'euroleague', name: 'EuroLeague', shortName: 'EuroLeague', params: { code: 'E' } }),
   elBasket({ id: 'eurocup', name: 'EuroCup', shortName: 'EuroCup', params: { code: 'U' } }),
   espnBasket({ id: 'fiba-wc', name: 'Coupe du monde FIBA', shortName: 'Mondial FIBA', params: { path: 'basketball/fiba' }, national: true }),

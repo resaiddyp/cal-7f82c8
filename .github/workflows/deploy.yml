@@ -3,16 +3,17 @@ name: Déployer sur GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # toutes les 3 h : calendrier Betclic Élite et guide TV
+    - cron: '23 */3 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -25,6 +26,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Guide TV (xmltvfr.fr)
+        continue-on-error: true
+        run: |
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/xmltv.zip" https://xmltvfr.fr/xmltv/xmltv.zip
+          unzip -o -q "$RUNNER_TEMP/xmltv.zip" -d "$RUNNER_TEMP/xmltv"
+      - name: Données (Betclic Élite + TV)
+        run: node scripts/fetch-data.ts "$RUNNER_TEMP/xmltv/xmltv.xml"
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -34,9 +42,30 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # GitHub suspend les tâches planifiées d'un dépôt public inactif depuis 60 jours :
+  # un commit vide mensuel sur une branche à part suffit à l'éviter.
+  keepalive:
+    if: github.event_name == 'schedule' && github.event.schedule == '23 */3 * * *'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Commit mensuel
+        run: |
+          [ "$(date -u +%d)" = "01" ] && [ "$(date -u +%H)" -lt 3 ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B keepalive
+          git commit --allow-empty -m "keepalive $(date -u +%F)"
+          git push -f origin keepalive

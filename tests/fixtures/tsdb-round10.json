@@ -1,0 +1,6 @@
+{"events":[
+{"idEvent":"2390001","strTimestamp":"2026-12-05T17:00:00","intRound":"10","idHomeTeam":"134001","idAwayTeam":"134002","strHomeTeam":"Saint-Quentin Basket-Ball","strAwayTeam":"Nanterre","intHomeScore":"77","intAwayScore":"113","strStatus":"FT","strHomeTeamBadge":"https://r2.thesportsdb.com/images/media/team/badge/sq.png","strAwayTeamBadge":"https://r2.thesportsdb.com/images/media/team/badge/nan.png"},
+{"idEvent":"2390007","strTimestamp":"2026-12-06T18:00:00","intRound":"10","idHomeTeam":"134003","idAwayTeam":"134004","strHomeTeam":"Élan Béarnais","strAwayTeam":"Paris Basketball","intHomeScore":null,"intAwayScore":null,"strStatus":"NS","strHomeTeamBadge":null,"strAwayTeamBadge":null},
+{"idEvent":"2390008","strTimestamp":"2026-12-06T15:30:00","intRound":"10","idHomeTeam":"134005","idAwayTeam":"134006","strHomeTeam":"Strasbourg","strAwayTeam":"Lyon-Villeurbanne","intHomeScore":"45","intAwayScore":"50","strStatus":"Q3","strHomeTeamBadge":null,"strAwayTeamBadge":null},
+{"idEvent":"broken","strTimestamp":null}
+]}

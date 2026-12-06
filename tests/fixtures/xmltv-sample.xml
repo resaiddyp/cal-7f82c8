@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tv>
+  <channel id="CanalPlus.fr">
+    <display-name>Canal+</display-name>
+    <icon src="https://www.programme-tv.net/imgre/fit/~2~channel~897223a57e2e8ae5.png/480x480/quality/100/canal.png"/>
+  </channel>
+  <channel id="CanalPlus.ch">
+    <display-name>Canal+ Suisse</display-name>
+    <icon src="https://thumb.canalplus.pro/http/unsafe/640x480/filters:quality(100)/img-hapi.canalplus.pro:80/ServiceImage/ImageID/94855624?=.png"/>
+  </channel>
+  <channel id="beINSPORTS1.fr">
+    <display-name>beIN SPORTS 1</display-name>
+    <icon src="https://www.programme-tv.net/imgre/fit/~2~channel~8884f09c3361af44.png/480x480/quality/100/bein-sports-1.png"/>
+  </channel>
+  <channel id="LEquipe21.fr">
+    <display-name>La chaine l’Équipe</display-name>
+    <icon src="https://www.programme-tv.net/imgre/fit/~2~channel~060edf53b072af43.png/480x480/quality/100/l-equipe.png"/>
+  </channel>
+  <channel id="CanalPlusLive2.fr">
+    <display-name>Canal+ Live 2</display-name>
+    <icon src="https://thumb.canalplus.pro/http/unsafe/640x480/filters:quality(100)/canalplus-cdn.canal-plus.io/p1/channel/1136/canal-ouah/CHN43FB/CHN43FB_1136_20240910-9f4P?=.png"/>
+  </channel>
+  <channel id="CanalPlusLive3.fr">
+    <display-name>Canal+ Live 3</display-name>
+    <icon src="https://thumb.canalplus.pro/http/unsafe/640x480/filters:quality(100)/canalplus-cdn.canal-plus.io/p1/channel/1137/canal-ouah/CHN43FB/CHN43FB_1137_20240910-oIpK?=.png"/>
+  </channel>
+  <channel id="CanalPlusSport.fr">
+    <display-name>Canal+ Sport</display-name>
+    <icon src="https://www.programme-tv.net/imgre/fit/~2~channel~2b97b0fb1264c28d.png/480x480/quality/100/canal-sport.png"/>
+  </channel>
+  <programme start="20261205161500 +0100" stop="20261205162700 +0100" channel="CanalPlus.ch">
+    <title lang="fr">Avant-match Top 14</title>
+    <sub-title lang="fr">11e journée : Multiplex</sub-title>
+    <category lang="fr">Sport</category>
+    <category lang="fr">Mag Rugby</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261205162700 +0100" stop="20261205183500 +0100" channel="CanalPlus.ch">
+    <title lang="fr">Multiplex</title>
+    <sub-title lang="fr">Top 14 - 11e journée</sub-title>
+    <date>2026</date>
+    <category lang="fr">Sport</category>
+    <category lang="fr">Rugby</category>
+    <subtitles type="teletext"/>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261205183500 +0100" stop="20261205185200 +0100" channel="CanalPlus.ch">
+    <title lang="fr">Débrief Top 14</title>
+    <sub-title lang="fr">Emission du 05 déc. 2026</sub-title>
+    <category lang="fr">Sport</category>
+    <category lang="fr">Mag Rugby</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261205205400 +0100" stop="20261205210000 +0100" channel="CanalPlus.ch">
+    <title lang="fr">Avant-match Top 14</title>
+    <sub-title lang="fr">11e journée : Pau - Stade Français</sub-title>
+  </programme>
+  <programme start="20261205210000 +0100" stop="20261205225700 +0100" channel="CanalPlus.ch">
+    <title lang="fr">Pau / Stade Français Paris</title>
+    <sub-title lang="fr">Top 14 - 11e journée</sub-title>
+  </programme>
+  <programme start="20261206210100 +0100" stop="20261206210500 +0100" channel="CanalPlus.ch">
+    <title lang="fr">Avant-match Top 14</title>
+    <sub-title lang="fr">11e journée : Toulon - Bordeaux-...</sub-title>
+  </programme>
+  <programme start="20261206210500 +0100" stop="20261206230200 +0100" channel="CanalPlus.ch">
+    <title lang="fr">Toulon / Bordeaux-Bègles</title>
+    <sub-title lang="fr">Top 14 - 11e journée</sub-title>
+  </programme>
+  <programme start="20261205161500 +0100" stop="20261205162700 +0100" channel="CanalPlus.fr">
+    <title lang="fr">Avant-match Top 14</title>
+    <sub-title lang="fr">11e journée : Multiplex</sub-title>
+  </programme>
+  <programme start="20261205162700 +0100" stop="20261205183500 +0100" channel="CanalPlus.fr">
+    <title lang="fr">Multiplex</title>
+    <sub-title lang="fr">Top 14 - 11e journée</sub-title>
+  </programme>
+  <programme start="20261205183500 +0100" stop="20261205185200 +0100" channel="CanalPlus.fr">
+    <title lang="fr">Débrief Top 14</title>
+    <sub-title lang="fr">Emission du 05 déc. 2026</sub-title>
+  </programme>
+  <programme start="20261205205500 +0100" stop="20261205210000 +0100" channel="CanalPlus.fr">
+    <title lang="fr">Avant-match Top 14</title>
+    <sub-title lang="fr">11e journée : Pau - Stade Français</sub-title>
+  </programme>
+  <programme start="20261205210000 +0100" stop="20261205225700 +0100" channel="CanalPlus.fr">
+    <title lang="fr">Pau / Stade Français Paris</title>
+    <sub-title lang="fr">Top 14 - 11e journée</sub-title>
+  </programme>
+  <programme start="20261206210200 +0100" stop="20261206210500 +0100" channel="CanalPlus.fr">
+    <title lang="fr">Avant-match Top 14</title>
+    <sub-title lang="fr">11e journée : Toulon - Bordeaux-Bègles</sub-title>
+    <category lang="fr">Sport</category>
+    <subtitles type="teletext"/>
+  </programme>
+  <programme start="20261206210500 +0100" stop="20261206230200 +0100" channel="CanalPlus.fr">
+    <title lang="fr">Toulon / Bordeaux-Bègles</title>
+    <sub-title lang="fr">Rugby. Top 14. 11e journée.</sub-title>
+    <category lang="fr">Sport</category>
+    <subtitles type="teletext"/>
+  </programme>
+  <programme start="20261205162500 +0100" stop="20261205182500 +0100" channel="CanalPlusLive2.fr">
+    <title lang="fr">Montpellier / La Rochelle</title>
+    <sub-title lang="fr">Top 14 - 11e journée</sub-title>
+    <date>2026</date>
+    <category lang="fr">Sport</category>
+    <category lang="fr">Rugby</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261205163000 +0100" stop="20261205183000 +0100" channel="CanalPlusLive3.fr">
+    <title lang="fr">Castres / Lyon</title>
+    <sub-title lang="fr">Top 14 - 11e journée</sub-title>
+    <date>2026</date>
+    <category lang="fr">Sport</category>
+    <category lang="fr">Rugby</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261205075500 +0100" stop="20261205093700 +0100" channel="CanalPlusSport.fr">
+    <title lang="fr">Rugby : Pro D2</title>
+    <category lang="fr">Rugby</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261205093700 +0100" stop="20261205112000 +0100" channel="CanalPlusSport.fr">
+    <title lang="fr">Rugby : Pro D2</title>
+    <category lang="fr">Rugby</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261205162500 +0100" stop="20261205183100 +0100" channel="CanalPlusSport.fr">
+    <title lang="fr">Rugby : Top 14 | Montpellier / La Rochelle</title>
+    <category lang="fr">Rugby</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261206003900 +0100" stop="20261206023900 +0100" channel="CanalPlusSport.fr">
+    <title lang="fr">Rugby : Top 14 | Pau / Stade Français Paris</title>
+    <category lang="fr">Rugby</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261206115100 +0100" stop="20261206133300 +0100" channel="CanalPlusSport.fr">
+    <title lang="fr">Rugby : Top 14 | Castres / Lyon</title>
+    <category lang="fr">Rugby</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261206133300 +0100" stop="20261206151400 +0100" channel="CanalPlusSport.fr">
+    <title lang="fr">Rugby : Top 14 | Perpignan / Clermont-Auvergne</title>
+    <category lang="fr">Rugby</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261206151400 +0100" stop="20261206165900 +0100" channel="CanalPlusSport.fr">
+    <title lang="fr">Rugby : Top 14 | Vannes / Bayonne</title>
+    <category lang="fr">Rugby</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261206184500 +0100" stop="20261206190000 +0100" channel="LEquipe21.fr">
+    <title lang="fr">Basket-ball : Betclic Elite</title>
+    <sub-title lang="fr">French League</sub-title>
+    <category lang="fr">Basket-ball</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261206190000 +0100" stop="20261206211000 +0100" channel="LEquipe21.fr">
+    <title lang="fr">Basket-ball : Betclic Elite | Pau-Orthez / Paris Basketball</title>
+    <sub-title lang="fr">French League</sub-title>
+    <category lang="fr">Basket-ball</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261205103000 +0100" stop="20261205104500 +0100" channel="beINSPORTS1.fr">
+    <title lang="fr">Ça se passe sur beIN SPORTS</title>
+    <sub-title lang="fr">NBA</sub-title>
+    <category lang="fr">Magazine sportif</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261205124500 +0100" stop="20261205133000 +0100" channel="beINSPORTS1.fr">
+    <title lang="fr">NBA Extra</title>
+    <category lang="fr">Magazine sportif</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261205133000 +0100" stop="20261205140000 +0100" channel="beINSPORTS1.fr">
+    <title lang="fr">Avant-match Ligue 2</title>
+    <category lang="fr">Magazine sportif</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261205200000 +0100" stop="20261205204500 +0100" channel="beINSPORTS1.fr">
+    <title lang="fr">Avant-match Ligue 2</title>
+    <category lang="fr">Magazine sportif</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261206020000 +0100" stop="20261206040000 +0100" channel="beINSPORTS1.fr">
+    <title lang="fr">Basket-ball : NBA | Miami Heat / Washington Wizards</title>
+    <category lang="fr">Basket-ball</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261206103000 +0100" stop="20261206104500 +0100" channel="beINSPORTS1.fr">
+    <title lang="fr">Ça se passe sur beIN SPORTS</title>
+    <sub-title lang="fr">NBA</sub-title>
+    <category lang="fr">Magazine sportif</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261206104500 +0100" stop="20261206110000 +0100" channel="beINSPORTS1.fr">
+    <title lang="fr">Ça se passe sur beIN SPORTS</title>
+    <sub-title lang="fr">NBA</sub-title>
+    <category lang="fr">Magazine sportif</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+  <programme start="20261206124500 +0100" stop="20261206133000 +0100" channel="beINSPORTS1.fr">
+    <title lang="fr">NBA Extra</title>
+    <category lang="fr">Magazine sportif</category>
+    <rating system="CSA">
+      <value>Tout public</value>
+    </rating>
+  </programme>
+</tv>
