@@ -37,7 +37,8 @@ export function useDayMatches(day: DayKey) {
     load(day, comps)
       .then((r) => {
         if (id !== req.current) return;
-        setMatches(r.matches);
+        // tout a échoué (hors-ligne sans cache) : on garde l'instantané plutôt qu'un écran vide
+        if (r.failed.length < comps.length || !snap) setMatches(r.matches);
         setFailed(r.failed.map((f) => competitionById(f)!).filter(Boolean));
       })
       .finally(() => id === req.current && setLoading(false));
