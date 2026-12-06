@@ -13,6 +13,7 @@ import { EmptyState } from './EmptyState';
 import { Chip, Segmented } from './Segmented';
 import { CalendarIcon, RefreshIcon } from './icons';
 import { haptic, sportColor } from './sport';
+import { QuickToggles } from './QuickToggles';
 
 const title = (d: DayKey) => {
   const date = fromDayKey(d);
@@ -66,11 +67,14 @@ export function CalendarScreen({ onOpenTeams }: { onOpenTeams: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <header className="glass pt-safe sticky top-0 z-20 border-b border-[var(--sep)]">
-        <div className="flex items-end justify-between px-4 pt-3">
+        <div className="flex items-center justify-between gap-2 px-4 pt-3">
+          <p className="text-[13px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+            {day === today() ? "Aujourd'hui" : fromDayKey(day).getFullYear()}
+          </p>
+          <QuickToggles />
+        </div>
+        <div className="flex items-end justify-between px-4">
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-              {day === today() ? "Aujourd'hui" : fromDayKey(day).getFullYear()}
-            </p>
             <h1 className="truncate text-[26px] font-bold leading-tight tracking-tight">{title(day)}</h1>
           </div>
           <div className="flex gap-1 pb-1">
