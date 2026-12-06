@@ -14,7 +14,7 @@ const ms = [
   m('2', 'six-nations', '2026-12-06T15:00:00Z', 'fra', 'eng'),
   m('4', 'lec', '2026-12-06T17:00:00Z', 'g2', 'fnc', 'lol'),
 ];
-const all = { sports: [], favoritesOnly: false, favorites: {} };
+const all = { sports: [], competitions: [], favoritesOnly: false, favorites: {} };
 
 describe('filters', () => {
   it('sorts chronologically when no filter', () => {
@@ -26,6 +26,16 @@ describe('filters', () => {
   it('favoritesOnly keeps home or away favorites', () => {
     const favorites = { rac: t('rac'), g2: t('g2', 'lol') };
     expect(filterMatches(ms, { ...all, favoritesOnly: true, favorites }).map((x) => x.id)).toEqual(['4', '3']);
+  });
+  it('competition filter applies per sport', () => {
+    // Rugby + Basket, seul le Top 14 coché : Top 14 + tout le basket
+    expect(filterMatches(ms, { ...all, sports: ['rugby', 'basketball'], competitions: ['top14'] }).map((x) => x.id)).toEqual(['1', '3']);
+    // + NBA coché : Top 14 + NBA
+    expect(filterMatches(ms, { ...all, sports: ['rugby', 'basketball'], competitions: ['top14', 'nba'] }).map((x) => x.id)).toEqual(['1', '3']);
+    // championnat coché d'un sport non sélectionné : ignoré
+    expect(filterMatches(ms, { ...all, sports: ['lol'], competitions: ['top14'] }).map((x) => x.id)).toEqual(['4']);
+    // aucun sport sélectionné : les championnats cochés restent sans effet
+    expect(filterMatches(ms, { ...all, competitions: ['top14'] })).toHaveLength(4);
   });
   it('groups in registry order', () => {
     const g = groupByCompetition(filterMatches(ms, all));

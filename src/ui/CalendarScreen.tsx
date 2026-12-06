@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, type PanInfo } from 'motion/react';
 import type { DayKey } from '../types';
 import { SPORTS } from '../config/competitions';
+import { useActiveCompetitions } from '../data/useDayMatches';
 import { addDays, fromDayKey, today } from '../lib/dates';
 import { usePrefs } from '../store/prefs';
 import { useDayMatches } from '../data/useDayMatches';
@@ -24,7 +25,10 @@ const title = (d: DayKey) => {
 export function CalendarScreen({ onOpenTeams }: { onOpenTeams: () => void }) {
   const [day, setDay] = useState<DayKey>(today());
   const [dir, setDir] = useState(0);
-  const { sports, favoritesOnly, favorites, toggleSport, setFavoritesOnly } = usePrefs();
+  const { sports, competitions, favoritesOnly, favorites, toggleSport, toggleCompetition, setFavoritesOnly } = usePrefs();
+  const active = useActiveCompetitions();
+  // championnats proposés : ceux des sports sélectionnés, parmi les compétitions affichées
+  const compChoices = active.filter((c) => sports.includes(c.sport));
   const { matches, loading, failed, refresh } = useDayMatches(day);
   const dateInput = useRef<HTMLInputElement>(null);
 
@@ -44,8 +48,8 @@ export function CalendarScreen({ onOpenTeams }: { onOpenTeams: () => void }) {
   }, [day]);
 
   const groups = useMemo(
-    () => groupByCompetition(filterMatches(matches, { sports, favoritesOnly, favorites })),
-    [matches, sports, favoritesOnly, favorites],
+    () => groupByCompetition(filterMatches(matches, { sports, competitions, favoritesOnly, favorites })),
+    [matches, sports, competitions, favoritesOnly, favorites],
   );
 
   const go = (d: DayKey) => {
@@ -98,6 +102,24 @@ export function CalendarScreen({ onOpenTeams }: { onOpenTeams: () => void }) {
             </Chip>
           ))}
         </div>
+        <AnimatePresence initial={false}>
+          {compChoices.length > 0 && (
+            <motion.div key="comps" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
+              <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pt-2">
+                {compChoices.map((c) => (
+                  <button key={c.id} onClick={() => { haptic(); toggleCompetition(c.id); }}
+                    className="flex h-7 shrink-0 items-center rounded-full border px-3 text-[13px] font-semibold transition-colors"
+                    style={competitions.includes(c.id)
+                      ? { background: sportColor[c.sport], borderColor: sportColor[c.sport], color: '#fff' }
+                      : { borderColor: 'var(--sep)', color: 'var(--text)' }}>
+                    {c.shortName}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <DayStrip day={day} onChange={go} />
       </header>
 
@@ -109,7 +131,7 @@ export function CalendarScreen({ onOpenTeams }: { onOpenTeams: () => void }) {
           </p>
         )}
         <AnimatePresence mode="popLayout" initial={false} custom={dir}>
-          <motion.div key={day + (favoritesOnly ? 'f' : '') + sports.join()} custom={dir}
+          <motion.div key={day + (favoritesOnly ? 'f' : '') + sports.join() + competitions.join()} custom={dir}
             initial={{ opacity: 0, x: dir * 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: dir * -40 }}
             transition={{ type: 'spring', stiffness: 420, damping: 40 }}>
             {groups.length === 0 ? (
