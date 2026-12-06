@@ -21,6 +21,22 @@ function Row({ team, score, win, fav, dim }: { team: Team; score?: number; win: 
   );
 }
 
+function TvLine({ tv }: { tv: NonNullable<Match['tv']> }) {
+  const shown = tv.slice(0, 2);
+  const more = tv.length - shown.length;
+  const exact = tv.some((t) => t.exact);
+  return (
+    <p className={`mt-1 flex items-center gap-1.5 border-t border-[var(--sep)] pt-1.5 text-[12px] ${exact ? 'font-medium' : 'text-[var(--muted)]'}`}>
+      <span aria-hidden>📺</span>
+      <span className="truncate">
+        {shown.map((t) => t.name).join(' · ')}
+        {more > 0 && ` +${more}`}
+        {!exact && ' (habituel)'}
+      </span>
+    </p>
+  );
+}
+
 export const MatchCard = memo(function MatchCard({ match }: { match: Match }) {
   const favorites = usePrefs((s) => s.favorites);
   const { home, away, homeScore, awayScore, status } = match;
@@ -28,7 +44,8 @@ export const MatchCard = memo(function MatchCard({ match }: { match: Match }) {
   const homeWin = done && homeScore! > awayScore!;
   const awayWin = done && awayScore! > homeScore!;
   return (
-    <div className="flex items-stretch gap-3 rounded-2xl bg-[var(--card)] px-4 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+    <div className="rounded-2xl bg-[var(--card)] px-4 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+    <div className="flex items-stretch gap-3">
       <div className="flex min-w-0 flex-1 flex-col justify-center">
         <Row team={home} score={homeScore} win={homeWin} fav={!!favorites[home.id]} dim={awayWin} />
         <Row team={away} score={awayScore} win={awayWin} fav={!!favorites[away.id]} dim={homeWin} />
@@ -54,6 +71,8 @@ export const MatchCard = memo(function MatchCard({ match }: { match: Match }) {
           </>
         )}
       </div>
+    </div>
+    {match.tv?.length ? <TvLine tv={match.tv} /> : null}
     </div>
   );
 });

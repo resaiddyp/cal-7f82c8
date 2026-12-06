@@ -5,6 +5,7 @@ import { peekCache, cached, invalidate } from '../lib/cache';
 import { addDays } from '../lib/dates';
 import { usePrefs } from '../store/prefs';
 import { isEnabled } from './filters';
+import { attachTv, fetchTvGuide } from './tv';
 import type { DayKey, Match } from '../types';
 
 export function useActiveCompetitions(): Competition[] {
@@ -15,7 +16,8 @@ export function useActiveCompetitions(): Competition[] {
 const snapKey = (day: DayKey, comps: Competition[]) => `day:${day}:${comps.map((c) => c.id).join(',')}`;
 
 async function load(day: DayKey, comps: Competition[]) {
-  const r = await fetchDay(comps, day);
+  const [raw, guide] = await Promise.all([fetchDay(comps, day), fetchTvGuide()]);
+  const r = { ...raw, matches: attachTv(raw.matches, guide) };
   // instantané du jour, pour un affichage immédiat à la prochaine ouverture (même hors-ligne)
   if (r.failed.length < comps.length) await cached(snapKey(day, comps), 0, async () => r.matches);
   return r;

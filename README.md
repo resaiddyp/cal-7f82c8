@@ -10,10 +10,15 @@ Tout est gratuit : pas de compte Apple, pas de Mac, pas d'API payante.
 |---|---|---|
 | Basket | NBA, WNBA, NBL, NCAA, Coupe du monde FIBA | ESPN |
 | Basket | EuroLeague, EuroCup | flux officiel EuroLeague |
+| Basket | Betclic Élite | TheSportsDB (clé publique gratuite), préparé par le robot |
 | Rugby | Top 14, Champions Cup, Six Nations, Test-matchs, Coupe du monde, Rugby Championship, Premiership, URC | ESPN |
 | LoL | LEC, LFL, Worlds, MSI, First Stand, EWC, LCK, LPL, LCP, LCS, CBLOL | Leaguepedia (CC BY-SA) |
 
-Pas de source gratuite trouvée pour la Betclic Élite. Ces API sont publiques mais non garanties : si l'une change, le reste de l'app continue de marcher.
+**Chaînes TV** : la ligne 📺 sous un match vient du guide TV français [xmltvfr.fr](https://xmltvfr.fr) (Canal+, beIN, DAZN, L'Équipe, France TV, Eurosport…), sur environ 8 jours, et des diffuseurs officiels pour l'EuroLeague. En gris avec « (habituel) » : diffuseur habituel, sans programme confirmé (LoL → Twitch). Pas de ligne : rien de trouvé (souvent le cas au-delà d'une semaine ou pour les plateformes de streaming).
+
+**Robot de données** : toutes les 3 h, GitHub Actions télécharge le calendrier Betclic Élite et le guide TV, puis republie le site (gratuit pour un dépôt public ; personne d'autre ne peut le lancer). Pour le faire tourner en local : `node scripts/fetch-data.ts chemin/vers/xmltv.xml` (≈ 2 min).
+
+Ces API sont publiques mais non garanties : si l'une change, le reste de l'app continue de marcher.
 
 ## Utilisation
 
