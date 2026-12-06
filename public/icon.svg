@@ -1,24 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1c1c2e"/>
-      <stop offset="1" stop-color="#05050a"/>
+      <stop offset="0" stop-color="#23233a"/>
+      <stop offset="1" stop-color="#07070d"/>
     </linearGradient>
-    <linearGradient id="hd" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#ff7a1a"/>
-      <stop offset=".5" stop-color="#2bb673"/>
-      <stop offset="1" stop-color="#4f7cff"/>
+    <radialGradient id="bb" cx=".35" cy=".3" r=".85">
+      <stop offset="0" stop-color="#ffa24d"/>
+      <stop offset=".6" stop-color="#f26a12"/>
+      <stop offset="1" stop-color="#b8480a"/>
+    </radialGradient>
+    <linearGradient id="rb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#cfd6e4"/>
     </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".45"/>
+    </filter>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect x="96" y="120" width="320" height="292" rx="44" fill="#ffffff" fill-opacity=".08" stroke="#ffffff" stroke-opacity=".18" stroke-width="6"/>
-  <path d="M96 164a44 44 0 0 1 44-44h232a44 44 0 0 1 44 44v34H96z" fill="url(#hd)"/>
-  <rect x="160" y="88" width="20" height="64" rx="10" fill="#fff"/>
-  <rect x="332" y="88" width="20" height="64" rx="10" fill="#fff"/>
-  <circle cx="176" cy="262" r="26" fill="#ff7a1a"/>
-  <circle cx="256" cy="262" r="26" fill="#2bb673"/>
-  <circle cx="336" cy="262" r="26" fill="#4f7cff"/>
-  <circle cx="176" cy="342" r="26" fill="#fff" fill-opacity=".25"/>
-  <circle cx="256" cy="342" r="26" fill="#fff" fill-opacity=".25"/>
-  <circle cx="336" cy="342" r="26" fill="#fff" fill-opacity=".25"/>
+  <!-- ballon de rugby -->
+  <g transform="rotate(-38 330 190)" filter="url(#sh)">
+    <ellipse cx="330" cy="190" rx="118" ry="70" fill="url(#rb)"/>
+    <path d="M220 190c40-26 180-26 220 0" fill="none" stroke="#2bb673" stroke-width="12" stroke-linecap="round"/>
+    <path d="M220 190c40 26 180 26 220 0" fill="none" stroke="#2bb673" stroke-width="12" stroke-linecap="round" opacity=".55"/>
+    <g stroke="#3a3f4f" stroke-width="7" stroke-linecap="round">
+      <path d="M296 176v-14M314 176v-14M332 176v-14M350 176v-14M368 176v-14"/>
+      <path d="M288 169h88"/>
+    </g>
+  </g>
+  <!-- ballon de basket -->
+  <g filter="url(#sh)">
+    <circle cx="200" cy="318" r="128" fill="url(#bb)"/>
+    <g fill="none" stroke="#3b1a05" stroke-width="9" stroke-linecap="round">
+      <path d="M72 318h256"/>
+      <path d="M200 190v256"/>
+      <path d="M110 228c40 40 40 140 0 180"/>
+      <path d="M290 228c-40 40-40 140 0 180"/>
+    </g>
+  </g>
+  <!-- étincelle "direct" -->
+  <circle cx="404" cy="388" r="34" fill="#4f7cff"/>
+  <path d="M396 368l-10 26h16l-8 22 26-32h-16l8-16z" fill="#fff"/>
 </svg>

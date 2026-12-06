@@ -86,3 +86,18 @@ describe('fetchEspnDay', () => {
     expect(ms.map((m) => m.id).sort()).toEqual(['espn:late', 'espn:today']);
   });
 });
+
+describe('NBA Cup sur Prime Video', () => {
+  const ev = (id: string, note: string) => ({
+    id, date: '2026-12-09T01:00Z', status: { type: { state: 'pre', shortDetail: '' } },
+    competitions: [{ notes: note ? [{ headline: note }] : [], competitors: [
+      { homeAway: 'home', team: { id: '1', displayName: 'Boston Celtics', uid: 's:40~l:46~t:2' } },
+      { homeAway: 'away', team: { id: '2', displayName: 'Detroit Pistons', uid: 's:40~l:46~t:8' } },
+    ] }],
+  });
+  it('marks NBA Cup knockout games as Prime Video, not group games', () => {
+    const nba = competitionById('nba')!;
+    const out = parseEspnScoreboard({ events: [ev('1', 'NBA Cup - Semifinals'), ev('2', 'NBA Cup - West Group B'), ev('3', '')] }, nba);
+    expect(out.map((x) => x.tv)).toEqual([[{ name: 'Prime Video', exact: true }], undefined, undefined]);
+  });
+});

@@ -67,3 +67,23 @@ describe('attachTv', () => {
     expect(attachTv([el], guide)[0].tv).toEqual([{ name: 'beIN SPORTS', exact: true }]);
   });
 });
+
+describe('Prime Video (NBA)', () => {
+  it('adds Prime Video for an announced game, whatever the home/away order', () => {
+    const [x] = attachTv([m('a', 'nba', 'basketball', '2027-01-14T19:00:00.000Z', 'New Orleans Pelicans', 'San Antonio Spurs')], []);
+    expect(x.tv).toEqual([{ name: 'Prime Video', exact: true }]);
+  });
+  it('does not add it to the same teams another week, nor to the WNBA', () => {
+    const [a, b] = attachTv([
+      m('a', 'nba', 'basketball', '2027-03-20T00:00:00.000Z', 'San Antonio Spurs', 'New Orleans Pelicans'),
+      m('b', 'wnba', 'basketball', '2027-01-14T19:00:00.000Z', 'San Antonio Spurs', 'New Orleans Pelicans'),
+    ], []);
+    expect(a.tv).toBeUndefined();
+    expect(b.tv).toBeUndefined();
+  });
+  it('keeps a known broadcaster next to the guide channels', () => {
+    const base = m('a', 'nba', 'basketball', '2026-12-06T01:00:00.000Z', 'Washington Wizards', 'Miami Heat');
+    const [x] = attachTv([{ ...base, tv: [{ name: 'Prime Video', exact: true }] }], guide);
+    expect(x.tv).toEqual([{ name: 'beIN SPORTS 1', exact: true }, { name: 'Prime Video', exact: true }]);
+  });
+});

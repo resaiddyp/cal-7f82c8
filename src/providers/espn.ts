@@ -65,6 +65,9 @@ export function parseEspnScoreboard(json: unknown, comp: Competition): Match[] {
     if (!home || !away) continue;
     const type = obj(obj(e.status).type);
     const st = status(type);
+    const notes = arr(obj(arr(e.competitions)[0]).notes).map((n) => str(obj(n).headline) ?? '');
+    // toute la phase finale de la NBA Cup est diffusée par Prime Video en France
+    const prime = comp.id === 'nba' && notes.some((n) => /NBA Cup.*(quarter|semi|final|championship)/i.test(n));
     const scored = st === 'live' || st === 'final';
     out.push({
       id: `espn:${id}`,
@@ -77,6 +80,7 @@ export function parseEspnScoreboard(json: unknown, comp: Competition): Match[] {
       away,
       homeScore: scored ? num(h.score) : undefined,
       awayScore: scored ? num(a.score) : undefined,
+      ...(prime && { tv: [{ name: 'Prime Video', exact: true }] }),
     });
   }
   return out;

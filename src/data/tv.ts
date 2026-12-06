@@ -2,6 +2,7 @@ import type { Match, Sport } from '../types';
 import type { TvProgramme } from '../../scripts/xmltv.ts';
 import { cached } from '../lib/cache';
 import { getJson, obj } from '../providers/http';
+import { PRIME_NBA } from '../config/prime-nba';
 
 export const normalize = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -59,6 +60,21 @@ const USUAL: Partial<Record<Sport, string>> = { lol: 'Twitch' };
 const BEFORE_MS = 20 * 60_000;
 const AFTER_MS = 45 * 60_000;
 
+const DAY_MS = 86_400_000;
+const PRIME = PRIME_NBA.map((g) => ({ t: Date.parse(`${g.date}T12:00:00Z`), keys: g.teams.map(teamKeys) }));
+
+/** Match NBA annoncé sur Prime Video (mêmes équipes, à un jour près). */
+function isPrime(m: Match, home: string[], away: string[]): boolean {
+  if (m.competitionId !== 'nba') return false;
+  const start = Date.parse(m.start);
+  const same = (a: string[], b: string[]) => a.some((k) => b.includes(k));
+  return PRIME.some(
+    (g) =>
+      Math.abs(start - g.t) <= 1.5 * DAY_MS &&
+      ((same(home, g.keys[0]) && same(away, g.keys[1])) || (same(home, g.keys[1]) && same(away, g.keys[0]))),
+  );
+}
+
 export function attachTv(matches: Match[], programmes: TvProgramme[]): Match[] {
   const progs = programmes.map((p) => ({ ...p, t: Date.parse(p.start), n: normalize(p.text) }));
   return matches.map((m) => {
@@ -72,7 +88,10 @@ export function attachTv(matches: Match[], programmes: TvProgramme[]): Match[] {
         return (!s || s === m.sport) && hasKey(p.n, home) && hasKey(p.n, away);
       })
       .sort((a, b) => rank(a.channel) - rank(b.channel));
-    const names = [...new Set(found.map((p) => p.channel))];
+    // chaînes du guide, puis diffuseurs déjà connus (EuroLeague, NBA Cup) et Prime Video annoncé
+    const known = (m.tv ?? []).filter((t) => t.exact).map((t) => t.name);
+    if (isPrime(m, home, away)) known.push('Prime Video');
+    const names = [...new Set([...found.map((p) => p.channel), ...known])];
     if (names.length) return { ...m, tv: names.map((name) => ({ name, exact: true })) };
     if (m.tv?.length) return m;
     const usual = USUAL[m.sport];

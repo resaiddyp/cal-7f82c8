@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "cross-env TZ=Europe/Paris vitest run",
     "typecheck": "tsc --noEmit",
-    "icons": "pwa-assets-generator --preset minimal-2023 public/icon.svg"
+    "icons": "pwa-assets-generator"
   },
   "dependencies": {
     "motion": "^15.0.1",
