@@ -96,6 +96,11 @@ export async function fetchTsdbDay(comp: Competition, day: DayKey): Promise<Matc
   return matches;
 }
 
+/** Toute la saison (pour le classement). */
+export async function fetchTsdbSeason(comp: Competition): Promise<Match[]> {
+  return parseTsdbEvents({ events: (await seasonFile()).events }, comp);
+}
+
 export async function fetchTsdbTeams(comp: Competition): Promise<Team[]> {
   const teams = new Map<string, Team>();
   for (const m of parseTsdbEvents({ events: (await seasonFile()).events }, comp))

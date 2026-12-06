@@ -11,12 +11,15 @@ interface Prefs {
   sports: Sport[];
   competitions: string[];
   favoritesOnly: boolean;
+  /** mode sans spoiler : scores masqués */
+  hideScores: boolean;
   toggleFavorite: (t: Team) => void;
   setEnabled: (id: string, on: boolean) => void;
   setTheme: (t: Theme) => void;
   toggleSport: (s: Sport) => void;
   toggleCompetition: (id: string) => void;
   setFavoritesOnly: (b: boolean) => void;
+  setHideScores: (b: boolean) => void;
 }
 
 export const usePrefs = create<Prefs>()(
@@ -28,6 +31,7 @@ export const usePrefs = create<Prefs>()(
       sports: [],
       competitions: [],
       favoritesOnly: false,
+      hideScores: false,
       toggleFavorite: (t) =>
         set((s) => {
           const favorites = { ...s.favorites };
@@ -44,12 +48,13 @@ export const usePrefs = create<Prefs>()(
           competitions: s.competitions.includes(id) ? s.competitions.filter((x) => x !== id) : [...s.competitions, id],
         })),
       setFavoritesOnly: (favoritesOnly) => set({ favoritesOnly }),
+      setHideScores: (hideScores) => set({ hideScores }),
     }),
     {
       name: 'cal-prefs',
-      version: 2,
-      // v1 → v2 : ajout des championnats filtrés
-      migrate: (state) => ({ competitions: [], ...(state as object) }) as unknown as Prefs,
+      version: 3,
+      // v1 → v2 : championnats filtrés ; v2 → v3 : mode sans spoiler
+      migrate: (state) => ({ competitions: [], hideScores: false, ...(state as object) }) as unknown as Prefs,
     },
   ),
 );

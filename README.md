@@ -25,6 +25,8 @@ Ces API sont publiques mais non garanties : si l'une change, le reste de l'app c
 - **Tous / Mes équipes** : tous les matchs, ou seulement ceux de tes favoris (onglet Équipes, étoile).
 - **Pastilles de sport** : choisis un ou plusieurs sports, puis une rangée de **championnats** apparaît (ex. seulement Top 14, ou seulement NBA). Le choix se fait sport par sport : sans championnat coché, tout le sport s'affiche.
 - Glisse la liste à gauche/droite pour changer de jour ; l'icône calendrier permet de sauter à une date.
+- **Classements** (onglet trophée) : NBA, WNBA, Betclic Élite, EuroLeague, Top 14, Champions Cup, Premiership, URC, Six Nations… Tes équipes favorites sont surlignées. Le classement Betclic Élite est calculé à partir des résultats (victoires puis différence de points).
+- **Mode sans spoiler** (Réglages → Scores) : les scores des matchs en cours ou terminés et les classements sont masqués ; touche « Score » sur un match pour le dévoiler.
 - Réglages : compétitions affichées, thème clair/sombre.
 
 ## Tester sur le PC

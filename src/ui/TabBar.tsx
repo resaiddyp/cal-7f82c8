@@ -1,10 +1,11 @@
 import { motion } from 'motion/react';
-import { CalendarIcon, GearIcon, StarIcon } from './icons';
+import { CalendarIcon, GearIcon, StarIcon, TrophyIcon } from './icons';
 import { haptic } from './sport';
 
-export type Tab = 'calendar' | 'teams' | 'settings';
+export type Tab = 'calendar' | 'standings' | 'teams' | 'settings';
 const TABS: { id: Tab; label: string; Icon: typeof CalendarIcon }[] = [
   { id: 'calendar', label: 'Calendrier', Icon: CalendarIcon },
+  { id: 'standings', label: 'Classements', Icon: TrophyIcon },
   { id: 'teams', label: 'Équipes', Icon: StarIcon },
   { id: 'settings', label: 'Réglages', Icon: GearIcon },
 ];

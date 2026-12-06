@@ -15,7 +15,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
 }
 
 export function SettingsScreen() {
-  const { enabled, setEnabled, theme, setTheme } = usePrefs();
+  const { enabled, setEnabled, theme, setTheme, hideScores, setHideScores } = usePrefs();
   return (
     <div className="min-h-full pb-28">
       <header className="glass pt-safe sticky top-0 z-20 border-b border-[var(--sep)] px-4 pb-3">
@@ -26,6 +26,18 @@ export function SettingsScreen() {
           <h2 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-[var(--muted)]">Apparence</h2>
           <Segmented<Theme> id="theme" value={theme} onChange={setTheme}
             options={[{ value: 'auto', label: 'Auto' }, { value: 'light', label: 'Clair' }, { value: 'dark', label: 'Sombre' }]} />
+        </section>
+        <section>
+          <h2 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-[var(--muted)]">Scores</h2>
+          <div className="flex min-h-12 items-center gap-3 rounded-2xl bg-[var(--card)] px-4 py-2.5">
+            <span className="flex-1">
+              <span className="block text-[16px]">Mode sans spoiler</span>
+              <span className="block text-[12px] leading-snug text-[var(--muted)]">
+                Masque les scores et les classements. Touche « Score » sur un match pour le voir.
+              </span>
+            </span>
+            <Toggle on={hideScores} onChange={setHideScores} />
+          </div>
         </section>
         {SPORTS.map((s) => (
           <section key={s.id}>

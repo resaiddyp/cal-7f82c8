@@ -5,6 +5,7 @@ import { TabBar, type Tab } from './ui/TabBar';
 import { CalendarScreen } from './ui/CalendarScreen';
 import { TeamsScreen } from './ui/TeamsScreen';
 import { SettingsScreen } from './ui/SettingsScreen';
+import { StandingsScreen } from './ui/StandingsScreen';
 
 function useTheme() {
   const theme = usePrefs((s) => s.theme);
@@ -33,6 +34,7 @@ export default function App() {
         <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }} className="min-h-full">
           {tab === 'calendar' && <CalendarScreen onOpenTeams={() => setTab('teams')} />}
+          {tab === 'standings' && <StandingsScreen />}
           {tab === 'teams' && <TeamsScreen />}
           {tab === 'settings' && <SettingsScreen />}
         </motion.div>

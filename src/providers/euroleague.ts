@@ -13,7 +13,7 @@ export function seasonCode(comp: Competition, now: Date): string {
   return `${comp.params.code}${y}`;
 }
 
-function team(raw: unknown, comp: Competition): Team | undefined {
+export function elTeam(raw: unknown, comp: Competition): Team | undefined {
   // deux formats : { club: {...} } (api-live) ou club à plat (feeds incrowd)
   const side = obj(raw);
   const c = side.club ? obj(side.club) : side;
@@ -49,8 +49,8 @@ export function parseEuroleagueGames(json: unknown, comp: Competition, now = new
     const date = str(g.utcDate) ?? str(g.date);
     const h = g.local ?? g.home;
     const a = g.road ?? g.away;
-    const home = team(h, comp);
-    const away = team(a, comp);
+    const home = elTeam(h, comp);
+    const away = elTeam(a, comp);
     if (!id || !date || !home || !away || Number.isNaN(Date.parse(date))) continue;
     const start = new Date(date);
     const st = str(g.status)?.toLowerCase() ?? '';

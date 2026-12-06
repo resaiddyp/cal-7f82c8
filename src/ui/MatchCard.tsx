@@ -2,7 +2,9 @@ import { memo } from 'react';
 import type { Match, Team } from '../types';
 import { usePrefs } from '../store/prefs';
 import { TeamLogo } from './TeamLogo';
-import { StarIcon } from './icons';
+import { EyeIcon, StarIcon } from './icons';
+import { scoreHidden, useRevealed } from '../data/spoiler';
+import { haptic } from './sport';
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
@@ -39,7 +41,12 @@ function TvLine({ tv }: { tv: NonNullable<Match['tv']> }) {
 
 export const MatchCard = memo(function MatchCard({ match }: { match: Match }) {
   const favorites = usePrefs((s) => s.favorites);
-  const { home, away, homeScore, awayScore, status } = match;
+  const hideScores = usePrefs((s) => s.hideScores);
+  const { ids, reveal } = useRevealed();
+  const hidden = scoreHidden(match, hideScores, ids);
+  const { home, away, status } = match;
+  const homeScore = hidden ? undefined : match.homeScore;
+  const awayScore = hidden ? undefined : match.awayScore;
   const done = status === 'final' && homeScore !== undefined && awayScore !== undefined;
   const homeWin = done && homeScore! > awayScore!;
   const awayWin = done && awayScore! > homeScore!;
@@ -50,6 +57,13 @@ export const MatchCard = memo(function MatchCard({ match }: { match: Match }) {
         <Row team={home} score={homeScore} win={homeWin} fav={!!favorites[home.id]} dim={awayWin} />
         <Row team={away} score={awayScore} win={awayWin} fav={!!favorites[away.id]} dim={homeWin} />
       </div>
+      {hidden && (
+        <button onClick={() => { haptic(); reveal(match.id); }} aria-label="Voir le score"
+          className="flex shrink-0 flex-col items-center justify-center gap-0.5 self-center rounded-xl bg-[var(--card-2)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--muted)] active:opacity-60">
+          <EyeIcon width={18} height={18} />
+          Score
+        </button>
+      )}
       <div className="flex w-[76px] shrink-0 flex-col items-end justify-center border-l border-[var(--sep)] pl-3 text-right">
         {status === 'live' ? (
           <>

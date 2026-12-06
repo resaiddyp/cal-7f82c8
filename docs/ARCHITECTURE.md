@@ -24,8 +24,8 @@ flowchart LR
 
 | Source | Adresse | Appelée par | Fréquence | Ce qu'on y prend |
 |---|---|---|---|---|
-| ESPN | `site.api.espn.com` | l'iPhone | à l'ouverture, puis toutes les 60 s pendant un match en direct | NBA, WNBA, NCAA, Coupe du monde FIBA, tout le rugby (Top 14, Champions Cup, Six Nations, Premiership…), tours de la NBA Cup |
-| EuroLeague (flux officiel) | `feeds.incrowdsports.com` | l'iPhone | idem | Euroligue, Eurocup, diffuseurs français officiels |
+| ESPN | `site.api.espn.com` | l'iPhone | à l'ouverture, puis toutes les 60 s pendant un match en direct ; classements toutes les 30 min | NBA, WNBA, NCAA, Coupe du monde FIBA, tout le rugby (Top 14, Champions Cup, Six Nations, Premiership…), tours de la NBA Cup, classements (`/apis/v2/…/standings`) |
+| EuroLeague (flux officiel) | `feeds.incrowdsports.com` | l'iPhone | idem | Euroligue, Eurocup, diffuseurs français officiels, classement EuroLeague (dernière journée jouée) |
 | Leaguepedia | `lol.fandom.com` | l'iPhone | une requête par semaine affichée, espacée (limite de débit) | LEC, LFL, Worlds, MSI, LCK… |
 | TheSportsDB | `www.thesportsdb.com` | le robot, et l'iPhone pour le direct | robot toutes les 3 h ; iPhone toutes les 10 min les jours de match | calendrier et scores Betclic Élite (clé publique de test `123`) |
 | xmltvfr.fr | `xmltvfr.fr` | le robot uniquement | toutes les 3 h (le fichier source est mis à jour une fois par jour, vers 5 h) | programme télé français, filtré sur les chaînes sport |
@@ -37,7 +37,9 @@ flowchart LR
 2. **Chaînes TV** (`src/data/tv.ts`) : un programme du guide est associé à un match si les deux équipes figurent dans son titre et s'il commence entre 20 min avant et 45 min après le coup d'envoi. Des alias gèrent les noms différents (Élan Béarnais = Pau-Orthez, Stade Toulousain = Toulouse…).
 3. **Diffuseurs connus** ajoutés au guide : EuroLeague (flux officiel), Prime Video pour la phase finale de la NBA Cup (détectée via ESPN) et les matchs annoncés (`src/config/prime-nba.ts`), Twitch par défaut pour le LoL (affiché « habituel »).
 4. **Filtres** : sports, championnats, équipes favorites ; préférences gardées sur le téléphone.
-5. **Cache local** : les données sont gardées sur le téléphone (passé : toujours ; aujourd'hui : 10 min ; à venir : jusqu'à 6 h), ce qui limite les appels et permet un affichage même avec un mauvais réseau.
+5. **Classements** (`src/data/standings.ts`) : ESPN (NBA, WNBA, NBL, rugby), EuroLeague officiel ; Betclic Élite calculé à partir des résultats du robot (victoires, puis différence de points). Pas de classement pour l'EuroCup, le LoL et les tournois à élimination.
+6. **Mode sans spoiler** (`src/data/spoiler.ts`) : scores des matchs en cours ou terminés et classements masqués ; un toucher dévoile un match, le temps de la session.
+7. **Cache local** : les données sont gardées sur le téléphone (passé : toujours ; aujourd'hui : 10 min ; à venir : jusqu'à 6 h), ce qui limite les appels et permet un affichage même avec un mauvais réseau.
 
 ## Robot (`.github/workflows/deploy.yml`)
 

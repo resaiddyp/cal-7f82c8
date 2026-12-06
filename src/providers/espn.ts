@@ -31,7 +31,7 @@ function teamNs(t: Record<string, unknown>, comp: Competition): string {
   return `${league ? `l${league}` : comp.id}:`;
 }
 
-function team(raw: unknown, comp: Competition): Team | undefined {
+export function espnTeam(raw: unknown, comp: Competition): Team | undefined {
   const t = obj(raw);
   const id = str(t.id);
   const name = str(t.displayName) ?? str(t.name);
@@ -60,8 +60,8 @@ export function parseEspnScoreboard(json: unknown, comp: Competition): Match[] {
     const h = competitors.find((c) => c.homeAway === 'home');
     const a = competitors.find((c) => c.homeAway === 'away');
     if (!id || !date || !h || !a || Number.isNaN(Date.parse(date))) continue;
-    const home = team(h.team, comp);
-    const away = team(a.team, comp);
+    const home = espnTeam(h.team, comp);
+    const away = espnTeam(a.team, comp);
     if (!home || !away) continue;
     const type = obj(obj(e.status).type);
     const st = status(type);
@@ -116,7 +116,7 @@ export async function fetchEspnTeams(comp: Competition): Promise<Team[]> {
     const json = await getJson(`${BASE}/${comp.params.path}/teams?${LOCALE}`, { retries: 4 });
     const list = obj(arr(obj(arr(obj(json).sports)[0]).leagues)[0]).teams;
     if (!Array.isArray(list)) throw new Error(`ESPN ${comp.id} : liste d'équipes inattendue`);
-    return list.map((t) => team(obj(t).team, comp)).filter((t): t is Team => !!t);
+    return list.map((t) => espnTeam(obj(t).team, comp)).filter((t): t is Team => !!t);
   });
   return data;
 }
