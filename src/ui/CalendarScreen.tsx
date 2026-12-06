@@ -14,7 +14,10 @@ import { CalendarIcon, RefreshIcon } from './icons';
 import { haptic, sportColor } from './sport';
 
 const title = (d: DayKey) => {
-  const s = fromDayKey(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const date = fromDayKey(d);
+  let s = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  // titres longs (« mercredi 30 septembre ») : jour abrégé pour tenir sur une ligne
+  if (s.length > 19) s = date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'long' });
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
@@ -49,7 +52,7 @@ export function CalendarScreen({ onOpenTeams }: { onOpenTeams: () => void }) {
             <p className="text-[13px] font-semibold uppercase tracking-wide text-[var(--muted)]">
               {day === today() ? "Aujourd'hui" : fromDayKey(day).getFullYear()}
             </p>
-            <h1 className="truncate text-[28px] font-bold leading-tight tracking-tight">{title(day)}</h1>
+            <h1 className="truncate text-[26px] font-bold leading-tight tracking-tight">{title(day)}</h1>
           </div>
           <div className="flex gap-1 pb-1">
             {day !== today() && (
