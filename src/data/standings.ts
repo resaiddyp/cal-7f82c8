@@ -4,7 +4,7 @@ import { cached } from '../lib/cache';
 import { arr, getJson, num, obj, str } from '../providers/http';
 import { espnTeam } from '../providers/espn';
 import { elTeam } from '../providers/euroleague';
-import { fetchTsdbSeason } from '../providers/tsdb';
+import { fetchTsdbOfficialStandings, fetchTsdbSeason, tsdbTeam } from '../providers/tsdb';
 
 export interface StandingRow {
   rank: number;
@@ -21,7 +21,12 @@ export interface StandingRow {
   pct?: string;
 }
 export interface StandingGroup { name: string; rows: StandingRow[] }
-export interface Standings { kind: 'basket' | 'rugby'; groups: StandingGroup[] }
+export interface Standings {
+  kind: 'basket' | 'rugby';
+  groups: StandingGroup[];
+  /** classement calculé par l'app à partir des résultats (pas de source officielle) */
+  computed?: boolean;
+}
 
 /** Championnats avec un classement disponible (les tournois à élimination n'en ont pas). */
 const WITH_STANDINGS = new Set([
@@ -36,6 +41,7 @@ const GROUP_NAMES: Record<string, string> = {
 };
 const groupName = (n: string) => GROUP_NAMES[n] ?? n.replace(/^Pool (\w+)$/, 'Poule $1');
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
+const pct = (won: number, lost: number) => (won + lost ? (won / (won + lost)).toFixed(3).replace(/^0/, '') : undefined);
 
 export function parseEspnStandings(json: unknown, comp: Competition): Standings {
   const root = obj(json);
@@ -99,9 +105,33 @@ export function computeStandings(matches: Match[], comp: Competition): Standings
     .sort((x, y) => y.won - x.won || x.lost - y.lost || y.diff - x.diff || x.team.name.localeCompare(y.team.name, 'fr'))
     .map((x, i): StandingRow => ({
       rank: i + 1, team: x.team, played: x.won + x.lost, won: x.won, lost: x.lost, diff: signed(x.diff),
-      pct: x.won + x.lost ? (x.won / (x.won + x.lost)).toFixed(3).replace(/^0/, '') : undefined,
+      pct: pct(x.won, x.lost),
     }));
-  return { kind: 'basket', groups: [{ name: comp.name, rows }] };
+  return { kind: 'basket', groups: [{ name: comp.name, rows }], computed: true };
+}
+
+/** Classement officiel FFBB (lnb.json du robot). */
+export function parseLnbStandings(rows: Record<string, unknown>[], comp: Competition): Standings {
+  const out = rows.flatMap((r): StandingRow[] => {
+    const team = tsdbTeam(r.idTeam, r.strTeam, r.strBadge, comp);
+    if (!team) return [];
+    const won = num(r.won) ?? 0;
+    const lost = num(r.lost) ?? 0;
+    return [{
+      rank: num(r.rank) ?? 0, team, played: num(r.played) ?? won + lost, won, lost,
+      points: num(r.points), diff: signed(num(r.diff) ?? 0), pct: pct(won, lost),
+    }];
+  });
+  return { kind: 'basket', groups: [{ name: comp.name, rows: out.sort((a, b) => a.rank - b.rank) }] };
+}
+
+async function betclicStandings(comp: Competition): Promise<Standings> {
+  const official = await fetchTsdbOfficialStandings();
+  if (official) {
+    const s = parseLnbStandings(official, comp);
+    if (s.groups[0].rows.length) return s;
+  }
+  return computeStandings(await fetchTsdbSeason(comp), comp);
 }
 
 const ESPN = 'https://site.api.espn.com/apis/v2/sports';
@@ -142,7 +172,7 @@ async function elStandings(comp: Competition): Promise<Standings> {
 export async function fetchStandings(comp: Competition): Promise<Standings> {
   const { data } = await cached(`st:${comp.id}`, 30 * 60_000, () =>
     comp.provider === 'euroleague' ? elStandings(comp)
-    : comp.provider === 'tsdb' ? fetchTsdbSeason(comp).then((ms) => computeStandings(ms, comp))
+    : comp.provider === 'tsdb' ? betclicStandings(comp)
     : espnStandings(comp),
   );
   return data;

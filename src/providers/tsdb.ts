@@ -6,13 +6,14 @@ import { getJson, num, obj, str } from './http';
 
 /**
  * Betclic Élite via TheSportsDB (clé publique de test « 123 »).
- * Le calendrier complet est préparé par le robot (public/data/lnb.json, toutes les 3 h) ;
+ * Le calendrier complet (fusionné avec les résultats et le classement officiels FFBB) est préparé
+ * par le robot (public/data/lnb.json, toutes les 6 h) ;
  * la journée en cours est relue en direct pour les scores.
  */
 const API = 'https://www.thesportsdb.com/api/v1/json/123';
 const LIVE_WINDOW_MS = 2.5 * 3_600_000;
 
-function team(id: unknown, name: unknown, badge: unknown, comp: Competition): Team | undefined {
+export function tsdbTeam(id: unknown, name: unknown, badge: unknown, comp: Competition): Team | undefined {
   const i = str(id);
   const n = str(name);
   if (!i || !n) return undefined;
@@ -39,8 +40,8 @@ export function parseTsdbEvents(json: unknown, comp: Competition, now = new Date
     const id = str(e.idEvent);
     const ts = str(e.strTimestamp);
     const start = ts ? Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(ts) ? ts : `${ts}Z`) : NaN;
-    const home = team(e.idHomeTeam, e.strHomeTeam, e.strHomeTeamBadge, comp);
-    const away = team(e.idAwayTeam, e.strAwayTeam, e.strAwayTeamBadge, comp);
+    const home = tsdbTeam(e.idHomeTeam, e.strHomeTeam, e.strHomeTeamBadge, comp);
+    const away = tsdbTeam(e.idAwayTeam, e.strAwayTeam, e.strAwayTeamBadge, comp);
     if (!id || Number.isNaN(start) || !home || !away) continue;
     const rawStatus = str(e.strStatus) ?? '';
     const st = status(rawStatus, start, now.getTime());
@@ -61,11 +62,15 @@ export function parseTsdbEvents(json: unknown, comp: Competition, now = new Date
   return out;
 }
 
-async function seasonFile(): Promise<{ season?: string; events: Record<string, unknown>[] }> {
+async function seasonFile(): Promise<{ season?: string; events: Record<string, unknown>[]; standings?: Record<string, unknown>[] }> {
   const { data } = await cached('tsdb:lnb', 30 * 60_000, async () => {
     const json = obj(await getJson('./data/lnb.json'));
     if (!Array.isArray(json.events) || !json.events.length) throw new Error('Betclic Élite : calendrier pas encore disponible');
-    return { season: str(json.season), events: json.events as Record<string, unknown>[] };
+    return {
+      season: str(json.season),
+      events: json.events as Record<string, unknown>[],
+      standings: Array.isArray(json.standings) && json.standings.length ? (json.standings as Record<string, unknown>[]) : undefined,
+    };
   });
   return data;
 }
@@ -99,6 +104,11 @@ export async function fetchTsdbDay(comp: Competition, day: DayKey): Promise<Matc
 /** Toute la saison (pour le classement). */
 export async function fetchTsdbSeason(comp: Competition): Promise<Match[]> {
   return parseTsdbEvents({ events: (await seasonFile()).events }, comp);
+}
+
+/** Classement officiel FFBB préparé par le robot, s'il existe. */
+export async function fetchTsdbOfficialStandings(): Promise<Record<string, unknown>[] | undefined> {
+  return (await seasonFile()).standings;
 }
 
 export async function fetchTsdbTeams(comp: Competition): Promise<Team[]> {

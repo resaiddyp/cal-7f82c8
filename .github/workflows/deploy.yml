@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # toutes les 3 h : calendrier Betclic Élite et guide TV
-    - cron: '23 */3 * * *'
+    # toutes les 6 h : Betclic Élite (FFBB + TheSportsDB) et guide TV
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
         run: |
           curl -sSfL --retry 3 -o "$RUNNER_TEMP/xmltv.zip" https://xmltvfr.fr/xmltv/xmltv.zip
           unzip -o -q "$RUNNER_TEMP/xmltv.zip" -d "$RUNNER_TEMP/xmltv"
-      - name: Données (Betclic Élite + TV)
+      - name: Données (Betclic Élite FFBB + TheSportsDB, TV)
         env:
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
         run: node scripts/fetch-data.ts "$RUNNER_TEMP/xmltv/xmltv.xml"
@@ -58,7 +58,7 @@ jobs:
   # GitHub suspend les tâches planifiées d'un dépôt public inactif depuis 60 jours :
   # un commit vide mensuel sur une branche à part suffit à l'éviter.
   keepalive:
-    if: github.event_name == 'schedule' && github.event.schedule == '23 */3 * * *'
+    if: github.event_name == 'schedule' && github.event.schedule == '23 */6 * * *'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -66,7 +66,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Commit mensuel
         run: |
-          [ "$(date -u +%d)" = "01" ] && [ "$(date -u +%H)" -lt 3 ] || exit 0
+          [ "$(date -u +%d)" = "01" ] && [ "$(date -u +%H)" -lt 6 ] || exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B keepalive

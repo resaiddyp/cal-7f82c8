@@ -1,12 +1,14 @@
 /**
- * Robot de données (GitHub Actions, toutes les 3 h) — produit dans public/data/ :
- *  - lnb.json : calendrier Betclic Élite (TheSportsDB, clé publique de test « 123 »)
+ * Robot de données (GitHub Actions, toutes les 6 h) — produit dans public/data/ :
+ *  - lnb.json : calendrier, résultats et classement officiel Betclic Élite (FFBB via ffbb-api.desimone.fr),
+ *               complétés par TheSportsDB (clé publique de test « 123 ») pour les identifiants et logos
  *  - tv.json  : programmes sportifs des chaînes françaises (guide xmltvfr.fr)
  * Usage : node scripts/fetch-data.ts [chemin/vers/xmltv.xml]
  * N'échoue jamais : en cas de problème, écrit un fichier vide valide.
  */
 import { createReadStream, mkdirSync, writeFileSync } from 'node:fs';
 import { channelMap, extractProgrammes, type TvProgramme } from './xmltv.ts';
+import { betclicPouleId, FFBB_API, mergeFfbb, type StandingRow } from './ffbb.ts';
 
 const OUT = new URL('../public/data/', import.meta.url);
 const TSDB = 'https://www.thesportsdb.com/api/v1/json/123';
@@ -87,18 +89,41 @@ async function previousLnb() {
   return Array.isArray(json.events) && json.events.length ? json : undefined;
 }
 
+/** Poule Betclic Élite FFBB : une recherche + une requête. */
+async function fetchFfbb(): Promise<unknown> {
+  const get = async (url: string) => {
+    for (let i = 0; ; i++) {
+      const res = await fetch(url);
+      if (res.ok) return res.json();
+      if (i >= 2 || (res.status !== 429 && res.status < 500)) throw new Error(`FFBB HTTP ${res.status}`);
+      await sleep(30_000);
+    }
+  };
+  const id = betclicPouleId(await get(`${FFBB_API}/search?query=Betclic`));
+  if (!id) throw new Error('FFBB : championnat Betclic Élite introuvable');
+  return get(`${FFBB_API}/poule/${id}`);
+}
+
 async function main() {
   const xmltv = process.argv[2];
+  let lnb: { updated: string | null; season: string; events: Record<string, unknown>[]; standings?: StandingRow[] };
   try {
-    const lnb = await fetchLnb();
-    save('lnb.json', lnb);
-    console.log(`lnb.json : ${lnb.events.length} matchs (${lnb.season})`);
+    lnb = await fetchLnb();
   } catch (e) {
-    const prev = await previousLnb().catch(() => undefined);
-    if (prev) console.warn('lnb.json : échec, version publiée conservée —', e);
-    else console.warn('lnb.json : échec, fichier vide —', e);
-    save('lnb.json', prev ?? { updated: null, season: season(), events: [] });
+    const prev = (await previousLnb().catch(() => undefined)) as typeof lnb | undefined;
+    console.warn(`TheSportsDB : échec, ${prev ? 'version publiée reprise' : 'rien en réserve'} —`, e);
+    lnb = { updated: prev?.updated ?? null, season: prev?.season ?? season(), events: prev?.events ?? [], standings: prev?.standings };
   }
+  try {
+    const { events, standings } = mergeFfbb(lnb.events, await fetchFfbb());
+    if (!events.length) throw new Error('FFBB : aucune rencontre');
+    lnb = { updated: new Date().toISOString(), season: lnb.season, events, standings: standings.length ? standings : lnb.standings };
+    console.log(`FFBB : ${events.length} matchs, classement ${standings.length} équipes`);
+  } catch (e) {
+    console.warn('FFBB : échec, TheSportsDB seul —', e);
+  }
+  save('lnb.json', lnb);
+  console.log(`lnb.json : ${lnb.events.length} matchs (${lnb.season})`);
   try {
     if (!xmltv) throw new Error('aucun guide TV fourni');
     const tv = await readTv(xmltv);

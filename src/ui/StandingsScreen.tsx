@@ -18,7 +18,9 @@ const width = (c: string) => W[c] ?? 'w-5';
 function Table({ group, kind, single }: { group: StandingGroup; kind: Standings['kind']; single: boolean }) {
   const favorites = usePrefs((s) => s.favorites);
   const rugby = kind === 'rugby';
-  const cols = rugby ? ['J', 'V', 'N', 'D', 'Diff', 'Pts'] : ['J', 'V', 'D', '%'];
+  // basket classé aux points (FFBB : 2 par victoire, 1 par défaite) : les points remplacent le %
+  const byPoints = !rugby && group.rows.some((r) => r.points !== undefined);
+  const cols = rugby ? ['J', 'V', 'N', 'D', 'Diff', 'Pts'] : ['J', 'V', 'D', byPoints ? 'Pts' : '%'];
   return (
     <section>
       {!single && (
@@ -36,7 +38,7 @@ function Table({ group, kind, single }: { group: StandingGroup; kind: Standings[
           const fav = !!favorites[r.team.id];
           const vals = rugby
             ? [r.played, r.won, r.drawn ?? 0, r.lost, r.diff ?? '', r.points ?? '']
-            : [r.played, r.won, r.lost, r.pct ?? ''];
+            : [r.played, r.won, r.lost, (byPoints ? r.points : r.pct) ?? ''];
           return (
             <div key={r.team.id}
               className={`flex min-h-11 items-center gap-1 border-t border-[var(--sep)] px-3 py-1.5 text-[13.5px] ${fav ? 'bg-amber-400/12' : ''}`}>
@@ -124,7 +126,9 @@ export function StandingsScreen() {
         )}
         {comp?.id === 'betclic' && ready?.data && !masked && (
           <p className="px-1 text-center text-[12px] text-[var(--muted)]">
-            Calculé à partir des résultats (victoires, puis différence de points) : peut différer du classement officiel en cas d'égalité.
+            {ready.data.computed
+              ? "Calculé à partir des résultats (victoires, puis différence de points) : peut différer du classement officiel en cas d'égalité."
+              : 'Classement officiel FFBB.'}
           </p>
         )}
       </div>

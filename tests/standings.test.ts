@@ -3,7 +3,7 @@ import nba from './fixtures/espn-standings-nba.json';
 import top14 from './fixtures/espn-standings-top14.json';
 import el from './fixtures/el-standings.json';
 import { competitionById } from '../src/config/competitions';
-import { computeStandings, hasStandings, parseElStandings, parseEspnStandings } from '../src/data/standings';
+import { computeStandings, hasStandings, parseElStandings, parseEspnStandings, parseLnbStandings } from '../src/data/standings';
 import type { Match } from '../src/types';
 
 const comp = (id: string) => competitionById(id)!;
@@ -56,6 +56,27 @@ describe('computeStandings (Betclic Élite)', () => {
       [2, 'C', 1, 1, '-29'],
       [3, 'B', 0, 2, '-11'],
     ]);
+  });
+});
+
+describe('parseLnbStandings (classement officiel FFBB)', () => {
+  it('keeps the official order and uses the TheSportsDB team ids', () => {
+    const s = parseLnbStandings([
+      { rank: 2, idTeam: '135245', strTeam: 'Nanterre', strBadge: null, played: 10, won: 8, lost: 2, points: 18, diff: 122 },
+      { rank: 1, idTeam: '141489', strTeam: 'Paris Basketball', strBadge: 'https://x/p.png', played: 10, won: 9, lost: 1, points: 19, diff: 128 },
+      { rank: 16, idTeam: 'ffbb-77', strTeam: 'Orleans', strBadge: null, played: 10, won: 0, lost: 10, points: 10, diff: -150 },
+    ], comp('betclic'));
+    expect(s.computed).toBeUndefined();
+    expect(s.groups[0].rows.map((r) => [r.rank, r.team.id, r.won, r.lost, r.diff, r.pct])).toEqual([
+      [1, 'tsdb:141489', 9, 1, '+128', '.900'],
+      [2, 'tsdb:135245', 8, 2, '+122', '.800'],
+      [16, 'tsdb:ffbb-77', 0, 10, '-150', '.000'],
+    ]);
+    expect(s.groups[0].rows[0].team.logo).toBe('https://x/p.png');
+    expect(s.groups[0].rows[0].points).toBe(19);
+  });
+  it('computed standings are flagged', () => {
+    expect(computeStandings([], comp('betclic')).computed).toBe(true);
   });
 });
 

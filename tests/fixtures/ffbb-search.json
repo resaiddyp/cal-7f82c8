@@ -1,0 +1,97 @@
+[
+ {
+  "index_uid": "ffbbserver_competitions",
+  "hits": [
+   {
+    "nom": "BETCLIC ÉLITE",
+    "code": "BETCLIC E",
+    "niveau": "Pro",
+    "type_competition": "Championnat",
+    "id": "200000002899254",
+    "pro": true,
+    "date_created": "2026-09-02T09:23:50.196000+00:00",
+    "poules": [
+     {
+      "nom": "Poule A",
+      "id": "200000003059249"
+     }
+    ]
+   },
+   {
+    "nom": "RENCONTRE AMICALE BETCLIC ELITE",
+    "code": "RA BETCLIC ELITE",
+    "niveau": "Régional",
+    "type_competition": "Plateau",
+    "id": "200000002897352",
+    "pro": false,
+    "date_created": "2026-07-21T09:19:03.681000+00:00",
+    "poules": [
+     {
+      "nom": "Poule A",
+      "id": "200000003054694"
+     }
+    ]
+   },
+   {
+    "nom": "M. AMICAUX SM - BETCLIC Elite - ELITE 2 - NM1",
+    "code": "MASM-BETCLIC Elite-PRO B - NM1",
+    "niveau": "Régional",
+    "type_competition": "Plateau",
+    "id": "200000002897534",
+    "pro": false,
+    "date_created": "2026-07-01T10:43:04.008000+00:00",
+    "poules": [
+     {
+      "nom": "Poule A",
+      "id": "200000003055187"
+     }
+    ]
+   },
+   {
+    "nom": "AMICAL BETCLIC ELITE",
+    "code": "amical Betclic Elite",
+    "niveau": "Régional",
+    "type_competition": "Plateau",
+    "id": "200000002897838",
+    "pro": false,
+    "date_created": "2026-07-11T15:45:03.131000+00:00",
+    "poules": [
+     {
+      "nom": "Poule A",
+      "id": "200000003055931"
+     }
+    ]
+   },
+   {
+    "nom": "AMICAL Espoirs BETCLIC",
+    "code": "amical Esp BETCLIC",
+    "niveau": "Régional",
+    "type_competition": "Plateau",
+    "id": "200000002897976",
+    "pro": false,
+    "date_created": "2026-07-16T13:20:07.243000+00:00",
+    "poules": [
+     {
+      "nom": "Poule A",
+      "id": "200000003056138"
+     }
+    ]
+   },
+   {
+    "nom": "AMICALE BETCLIC ELITE",
+    "code": "AMIBETCLIC ELITE",
+    "niveau": "Régional",
+    "type_competition": "Plateau",
+    "id": "200000002897312",
+    "pro": false,
+    "date_created": "2026-06-24T12:25:02.360000+00:00",
+    "poules": [
+     {
+      "nom": "Poule A",
+      "id": "200000003054634"
+     }
+    ]
+   }
+  ]
+ }
+]
