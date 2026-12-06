@@ -2,7 +2,7 @@ import type { Competition } from '../config/competitions';
 import type { DayKey, Match, MatchStatus, Team } from '../types';
 import { localDayOf } from '../lib/dates';
 import { cached } from '../lib/cache';
-import { getJson, num, obj, str } from './http';
+import { arr, getJson, num, obj, str } from './http';
 
 // flux public utilisé par euroleaguebasketball.net (CORS ouvert, contrairement à api-live.euroleague.net)
 const BASE = 'https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions';
@@ -28,6 +28,15 @@ function team(raw: unknown, comp: Competition): Team | undefined {
     sport: comp.sport,
     isNational: false,
   };
+}
+
+function frenchBroadcasters(raw: unknown): Match['tv'] {
+  const names = arr(raw)
+    .map(obj)
+    .filter((b) => str(b.countryCode) === 'FR')
+    .map((b) => str(b.name))
+    .filter((n): n is string => !!n);
+  return names.length ? [...new Set(names)].map((name) => ({ name, exact: true })) : undefined;
 }
 
 export function parseEuroleagueGames(json: unknown, comp: Competition, now = new Date()): Match[] {
@@ -60,6 +69,7 @@ export function parseEuroleagueGames(json: unknown, comp: Competition, now = new
       statusLabel: status === 'final' ? 'Terminé' : undefined,
       home,
       away,
+      tv: frenchBroadcasters(g.broadcasters),
       homeScore: status === 'final' || status === 'live' ? num(obj(h).score) : undefined,
       awayScore: status === 'final' || status === 'live' ? num(obj(a).score) : undefined,
     });

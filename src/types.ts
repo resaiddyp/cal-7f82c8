@@ -22,6 +22,8 @@ export interface Match {
   away: Team;
   homeScore?: number;
   awayScore?: number;
+  /** diffusion en France ; exact = confirmé (source ou guide TV), sinon diffuseur habituel */
+  tv?: { name: string; exact: boolean }[];
 }
 
 /** 'YYYY-MM-DD' dans le fuseau de l'appareil */
