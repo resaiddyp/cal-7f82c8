@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { cached, peekCache } from '../src/lib/cache';
+import { cached, peekCache, invalidate } from '../src/lib/cache';
 import { memStorage } from './memStorage';
 
 describe('cache', () => {
@@ -39,5 +39,19 @@ describe('cache', () => {
     s.setItem('cs:k', '{not json');
     expect(peekCache('k', s)).toBeUndefined();
     expect(peekCache('nope', s)).toBeUndefined();
+  });
+});
+
+describe('invalidate', () => {
+  it('forces a reload of matching fresh entries, keeps them as stale fallback', async () => {
+    const s = memStorage();
+    await cached('espn:top14:2026-12-06', 600_000, async () => 'v1', s);
+    await cached('el:E2026', 600_000, async () => 'el', s);
+    invalidate((k) => k.startsWith('espn:'), s);
+    expect((await cached('espn:top14:2026-12-06', 600_000, async () => 'v2', s)).data).toBe('v2');
+    expect((await cached('el:E2026', 600_000, async () => 'nope', s)).data).toBe('el');
+    invalidate(() => true, s);
+    const r = await cached('espn:top14:2026-12-06', 600_000, () => Promise.reject(new Error('offline')), s);
+    expect(r).toEqual({ data: 'v2', stale: true });
   });
 });

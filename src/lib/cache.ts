@@ -66,6 +66,21 @@ export async function cached<T>(
   }
 }
 
+/**
+ * Force le rechargement des entrées dont la clé passe le test : elles sont marquées expirées
+ * mais gardent leurs données, qui servent de secours si le réseau échoue.
+ */
+export function invalidate(test: (key: string) => boolean, s?: Storage) {
+  const st = store(s);
+  if (!st) return;
+  for (let i = 0; i < st.length; i++) {
+    const k = st.key(i);
+    if (!k?.startsWith(PREFIX) || !test(k.slice(PREFIX.length))) continue;
+    const e = read(k.slice(PREFIX.length), st);
+    if (e) write(k.slice(PREFIX.length), { ...e, exp: 0 }, st);
+  }
+}
+
 export function clearCache(s?: Storage) {
   const st = store(s);
   if (!st) return;

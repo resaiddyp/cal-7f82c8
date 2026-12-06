@@ -2,7 +2,7 @@ import { COMPETITIONS, type Competition } from '../config/competitions';
 import type { DayKey, Match, MatchStatus, Team } from '../types';
 import { addDays, fromDayKey, localDayOf, today, toDayKey, ttlFor } from '../lib/dates';
 import { cached } from '../lib/cache';
-import { arr, getJson, num, obj, str } from './http';
+import { getJson, num, obj, str } from './http';
 
 const API = 'https://lol.fandom.com/api.php';
 const LIVE_WINDOW_MS = 4 * 3_600_000;
@@ -24,8 +24,10 @@ function team(name: string | undefined): Team {
 }
 
 export function parseLeaguepedia(json: unknown, leagueToComp: Map<string, Competition>, now = new Date()): Match[] {
+  const rows = obj(json).cargoquery;
+  if (!Array.isArray(rows)) throw new Error('Leaguepedia : réponse inattendue');
   const out: Match[] = [];
-  for (const raw of arr(obj(json).cargoquery)) {
+  for (const raw of rows) {
     const r = obj(obj(raw).title);
     const comp = leagueToComp.get(str(r.League) ?? '');
     const id = str(r.MatchId);

@@ -32,6 +32,9 @@ describe('euroleague', () => {
     expect(b.status).toBe('final');
     expect([b.homeScore, b.awayScore]).toEqual([81, 77]);
   });
+  it('rejects an unexpected payload', () => {
+    expect(() => parseEuroleagueGames({ status: 'error' }, EL)).toThrow();
+  });
   it('marks an unplayed game in progress as live', () => {
     const [a] = parseEuroleagueGames(json, EL, new Date('2027-04-16T19:30:00Z'));
     expect(a.status).toBe('live');

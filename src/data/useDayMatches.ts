@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { COMPETITIONS, competitionById, type Competition } from '../config/competitions';
 import { fetchDay } from '../providers';
-import { peekCache, cached } from '../lib/cache';
+import { peekCache, cached, invalidate } from '../lib/cache';
 import { addDays } from '../lib/dates';
 import { usePrefs } from '../store/prefs';
 import { isEnabled } from './filters';
@@ -21,6 +21,18 @@ async function load(day: DayKey, comps: Competition[]) {
   return r;
 }
 
+/** Marque comme expirées les données d'un jour (toutes compétitions, ou seulement celles données). */
+function invalidateDay(day: DayKey, only?: Set<string>) {
+  const espnDays = [day, addDays(day, -1)];
+  invalidate((k) => {
+    const [kind, id, d] = k.split(':');
+    if (kind === 'espn') return (!only || only.has(id)) && espnDays.includes(d);
+    if (kind === 'el') return !only || [...only].some((c) => competitionById(c)?.provider === 'euroleague');
+    if (kind === 'lp') return !only || [...only].some((c) => competitionById(c)?.provider === 'leaguepedia');
+    return false;
+  });
+}
+
 export function useDayMatches(day: DayKey) {
   const comps = useActiveCompetitions();
   const [matches, setMatches] = useState<Match[]>(() => peekCache<Match[]>(snapKey(day, comps)) ?? []);
@@ -28,11 +40,17 @@ export function useDayMatches(day: DayKey) {
   const [failed, setFailed] = useState<Competition[]>([]);
   const [tick, setTick] = useState(0);
   const req = useRef(0);
+  const shown = useRef('');
 
   useEffect(() => {
     const id = ++req.current;
-    const snap = peekCache<Match[]>(snapKey(day, comps));
-    setMatches(snap ?? []);
+    const key = snapKey(day, comps);
+    const snap = peekCache<Match[]>(key);
+    // nouveau jour ou nouvelles compétitions : affichage immédiat de l'instantané (pas à chaque actualisation)
+    if (shown.current !== key) {
+      shown.current = key;
+      setMatches(snap ?? []);
+    }
     setLoading(true);
     load(day, comps)
       .then((r) => {
@@ -50,14 +68,23 @@ export function useDayMatches(day: DayKey) {
     return () => clearTimeout(t);
   }, [day, comps, tick]);
 
-  // rafraîchissement automatique pendant les matchs en direct
-  const hasLive = matches.some((m) => m.status === 'live');
+  // rafraîchissement automatique des compétitions ayant un match en direct
+  const live = useMemo(
+    () => [...new Set(matches.filter((m) => m.status === 'live').map((m) => m.competitionId))].sort().join(','),
+    [matches],
+  );
   useEffect(() => {
-    if (!hasLive) return;
-    const i = setInterval(() => setTick((x) => x + 1), 60_000);
+    if (!live) return;
+    const i = setInterval(() => {
+      invalidateDay(day, new Set(live.split(',')));
+      setTick((x) => x + 1);
+    }, 60_000);
     return () => clearInterval(i);
-  }, [hasLive]);
+  }, [live, day]);
 
-  const refresh = useCallback(() => setTick((x) => x + 1), []);
+  const refresh = useCallback(() => {
+    invalidateDay(day);
+    setTick((x) => x + 1);
+  }, [day]);
   return { matches, loading, failed, refresh };
 }

@@ -2,7 +2,7 @@ import type { Competition } from '../config/competitions';
 import type { DayKey, Match, MatchStatus, Team } from '../types';
 import { localDayOf } from '../lib/dates';
 import { cached } from '../lib/cache';
-import { arr, getJson, num, obj, str } from './http';
+import { getJson, num, obj, str } from './http';
 
 // flux public utilisé par euroleaguebasketball.net (CORS ouvert, contrairement à api-live.euroleague.net)
 const BASE = 'https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions';
@@ -31,8 +31,10 @@ function team(raw: unknown, comp: Competition): Team | undefined {
 }
 
 export function parseEuroleagueGames(json: unknown, comp: Competition, now = new Date()): Match[] {
+  const games = obj(json).data;
+  if (!Array.isArray(games)) throw new Error(`EuroLeague ${comp.id} : réponse inattendue`);
   const out: Match[] = [];
-  for (const raw of arr(obj(json).data)) {
+  for (const raw of games) {
     const g = obj(raw);
     const id = str(g.identifier) ?? str(g.id);
     const date = str(g.utcDate) ?? str(g.date);

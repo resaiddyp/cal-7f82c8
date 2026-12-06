@@ -45,9 +45,22 @@ describe('parseEspnScoreboard', () => {
     expect(b).toBe(a);
     expect(parseEspnScoreboard(top14, six)[0].home.isNational).toBe(true);
   });
-  it('tolerates garbage', () => {
-    expect(parseEspnScoreboard(null, T14)).toEqual([]);
+  it('skips broken events but rejects an unexpected payload', () => {
     expect(parseEspnScoreboard({ events: [{ id: 1 }] }, T14)).toEqual([]);
+    expect(parseEspnScoreboard({ events: [] }, T14)).toEqual([]);
+    expect(() => parseEspnScoreboard(null, T14)).toThrow();
+    expect(() => parseEspnScoreboard({ code: 404 }, T14)).toThrow();
+  });
+  it('basketball team ids are namespaced per league (ESPN reuses numbers)', () => {
+    const ev = (uid: string) => ({ events: [{ id: '1', date: '2026-12-06T19:00Z', status: { type: { state: 'pre' } },
+      competitions: [{ competitors: [
+        { homeAway: 'home', team: { id: '5', uid, displayName: 'X' } },
+        { homeAway: 'away', team: { id: '6', displayName: 'Y' } }] }] }] });
+    const nbaId = parseEspnScoreboard(ev('s:40~l:46~t:5'), NBA)[0].home.id;
+    const wnbaId = parseEspnScoreboard(ev('s:40~l:59~t:5'), competitionById('wnba')!)[0].home.id;
+    expect(nbaId).not.toBe(wnbaId);
+    // sans uid : espace de noms de la compétition pour le basket
+    expect(parseEspnScoreboard(ev(''), NBA)[0].away.id).toBe('espn:basketball:nba:6');
   });
 });
 

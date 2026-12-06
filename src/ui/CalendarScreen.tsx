@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, type PanInfo } from 'motion/react';
 import type { DayKey } from '../types';
 import { SPORTS } from '../config/competitions';
@@ -27,6 +27,21 @@ export function CalendarScreen({ onOpenTeams }: { onOpenTeams: () => void }) {
   const { sports, favoritesOnly, favorites, toggleSport, setFavoritesOnly } = usePrefs();
   const { matches, loading, failed, refresh } = useDayMatches(day);
   const dateInput = useRef<HTMLInputElement>(null);
+
+  // app rouverte le lendemain (iOS garde la PWA en mémoire) : on suit le nouveau jour
+  const opened = useRef(today());
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      const t = today();
+      if (t !== opened.current) {
+        if (day === opened.current) setDay(t);
+        opened.current = t;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [day]);
 
   const groups = useMemo(
     () => groupByCompetition(filterMatches(matches, { sports, favoritesOnly, favorites })),

@@ -33,6 +33,12 @@ describe('leaguepedia', () => {
   });
 });
 
+describe('leaguepedia payload', () => {
+  it('rejects an unexpected payload', () => {
+    expect(() => parseLeaguepedia({ warnings: {} }, new Map())).toThrow();
+  });
+});
+
 describe('fetchDay', () => {
   it('a failing source does not hide the others', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
