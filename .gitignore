@@ -4,3 +4,4 @@ dev-dist
 .superpowers
 *.log
 coverage
+*.log
