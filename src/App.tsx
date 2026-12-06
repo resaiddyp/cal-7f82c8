@@ -24,7 +24,9 @@ function useTheme() {
 export default function App() {
   useTheme();
   const [tab, setTab] = useState<Tab>('calendar');
-  useEffect(() => window.scrollTo({ top: 0 }), [tab]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [tab]);
   return (
     <div className="mx-auto min-h-full max-w-xl">
       <AnimatePresence mode="wait" initial={false}>

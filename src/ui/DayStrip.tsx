@@ -13,9 +13,17 @@ export function DayStrip({ day, onChange }: { day: DayKey; onChange: (d: DayKey)
   if (!days.includes(day)) days.push(day);
   const ref = useRef<HTMLDivElement>(null);
 
+  const first = useRef(true);
   useEffect(() => {
-    const el = ref.current?.querySelector<HTMLElement>(`[data-day="${day}"]`);
-    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    const box = ref.current;
+    const el = box?.querySelector<HTMLElement>(`[data-day="${day}"]`);
+    if (!box || !el) return;
+    // centre le jour choisi sans faire défiler la page entière
+    box.scrollTo({
+      left: el.offsetLeft - box.clientWidth / 2 + el.offsetWidth / 2,
+      behavior: first.current ? 'instant' : 'smooth',
+    });
+    first.current = false;
   }, [day]);
 
   return (

@@ -37,3 +37,22 @@ describe('euroleague', () => {
     expect(a.status).toBe('live');
   });
 });
+
+describe('euroleague (feeds incrowd format)', () => {
+  it('parses home/away + status result', () => {
+    const feed = { status: 'success', data: [
+      { identifier: 'E2026_1', status: 'result', date: '2026-10-01T18:00:00.000Z',
+        home: { code: 'MAD', name: 'Real Madrid', imageUrls: { crest: 'https://x/mad.png' }, score: 90 },
+        away: { code: 'OLY', name: 'Olympiacos Piraeus', imageUrls: { crest: 'https://x/oly.png' }, score: 85 } },
+      { identifier: 'E2026_2', status: 'confirmed', date: '2027-01-01T18:00:00.000Z',
+        home: { code: 'MAD', name: 'Real Madrid', score: 0 }, away: { code: 'MCO', name: 'AS Monaco', score: 0 } },
+    ] };
+    const [a, b] = parseEuroleagueGames(feed, EL, new Date('2026-12-06T12:00:00Z'));
+    expect(a.status).toBe('final');
+    expect([a.homeScore, a.awayScore]).toEqual([90, 85]);
+    expect(a.home.logo).toBe('https://x/mad.png');
+    expect(b.status).toBe('scheduled');
+    expect(b.away.name).toBe('AS Monaco');
+    expect(b.homeScore).toBeUndefined();
+  });
+});

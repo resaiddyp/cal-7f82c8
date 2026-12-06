@@ -1,10 +1,11 @@
 import type { Competition } from '../config/competitions';
-import type { DayKey, Match, Team } from '../types';
+import type { DayKey, Match, MatchStatus, Team } from '../types';
 import { localDayOf } from '../lib/dates';
 import { cached } from '../lib/cache';
 import { arr, getJson, num, obj, str } from './http';
 
-const BASE = 'https://api-live.euroleague.net/v2/competitions';
+// flux public utilisé par euroleaguebasketball.net (CORS ouvert, contrairement à api-live.euroleague.net)
+const BASE = 'https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions';
 const LIVE_WINDOW_MS = 2.5 * 3_600_000;
 
 export function seasonCode(comp: Competition, now: Date): string {
@@ -13,7 +14,9 @@ export function seasonCode(comp: Competition, now: Date): string {
 }
 
 function team(raw: unknown, comp: Competition): Team | undefined {
-  const c = obj(obj(raw).club);
+  // deux formats : { club: {...} } (api-live) ou club à plat (feeds incrowd)
+  const side = obj(raw);
+  const c = side.club ? obj(side.club) : side;
   const code = str(c.code);
   const name = str(c.name);
   if (!code || !name) return undefined;
@@ -21,7 +24,7 @@ function team(raw: unknown, comp: Competition): Team | undefined {
     id: `el:${code}`,
     name,
     shortName: str(c.abbreviatedName) ?? name,
-    logo: str(obj(c.images).crest),
+    logo: str(obj(c.images).crest) ?? str(obj(c.imageUrls).crest),
     sport: comp.sport,
     isNational: false,
   };
@@ -32,14 +35,20 @@ export function parseEuroleagueGames(json: unknown, comp: Competition, now = new
   for (const raw of arr(obj(json).data)) {
     const g = obj(raw);
     const id = str(g.identifier) ?? str(g.id);
-    const date = str(g.utcDate);
-    const home = team(g.local, comp);
-    const away = team(g.road, comp);
+    const date = str(g.utcDate) ?? str(g.date);
+    const h = g.local ?? g.home;
+    const a = g.road ?? g.away;
+    const home = team(h, comp);
+    const away = team(a, comp);
     if (!id || !date || !home || !away || Number.isNaN(Date.parse(date))) continue;
     const start = new Date(date);
-    const played = g.played === true;
+    const st = str(g.status)?.toLowerCase() ?? '';
+    const played = g.played === true || st === 'result';
     const elapsed = now.getTime() - start.getTime();
-    const status = played ? 'final' : elapsed >= 0 && elapsed < LIVE_WINDOW_MS ? 'live' : 'scheduled';
+    const status: MatchStatus = played ? 'final'
+      : /postpon|cancel/.test(st) ? 'postponed'
+      : /play|live|progress/.test(st) || (elapsed >= 0 && elapsed < LIVE_WINDOW_MS) ? 'live'
+      : 'scheduled';
     out.push({
       id: `el:${id}`,
       sport: comp.sport,
@@ -49,8 +58,8 @@ export function parseEuroleagueGames(json: unknown, comp: Competition, now = new
       statusLabel: status === 'final' ? 'Terminé' : undefined,
       home,
       away,
-      homeScore: status !== 'scheduled' ? num(obj(g.local).score) : undefined,
-      awayScore: status !== 'scheduled' ? num(obj(g.road).score) : undefined,
+      homeScore: status === 'final' || status === 'live' ? num(obj(h).score) : undefined,
+      awayScore: status === 'final' || status === 'live' ? num(obj(a).score) : undefined,
     });
   }
   return out;
@@ -59,12 +68,12 @@ export function parseEuroleagueGames(json: unknown, comp: Competition, now = new
 async function season(comp: Competition): Promise<Match[]> {
   const code = seasonCode(comp, new Date());
   const { data } = await cached(`el:${code}`, 30 * 60_000, async () =>
-    parseEuroleagueGames(await getJson(`${BASE}/${comp.params.code}/seasons/${code}/games`), comp),
+    parseEuroleagueGames(await getJson(`${BASE}/${comp.params.code}/seasons/${code}/games?limit=1000`), comp),
   );
   // le statut « en direct » dépend de l'heure : on le recalcule à chaque lecture
   const now = Date.now();
   return data.map((m) => {
-    if (m.status === 'final') return m;
+    if (m.status === 'final' || m.status === 'postponed') return m;
     const el = now - Date.parse(m.start);
     return { ...m, status: el >= 0 && el < LIVE_WINDOW_MS ? 'live' : 'scheduled' };
   });

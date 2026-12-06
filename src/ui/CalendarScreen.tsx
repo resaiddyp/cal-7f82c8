@@ -87,7 +87,7 @@ export function CalendarScreen({ onOpenTeams }: { onOpenTeams: () => void }) {
         dragElastic={0.18} onDragEnd={onDragEnd}>
         {failed.length > 0 && (
           <p className="mb-3 rounded-xl bg-orange-500/12 px-3 py-2 text-[13px] text-orange-600 dark:text-orange-400">
-            Indisponible pour l'instant : {failed.map((c) => c.shortName).join(', ')}
+            Indisponible pour l'instant : {[...new Set(failed.map((c) => (c.sport === 'lol' ? 'League of Legends' : c.shortName)))].join(', ')}
           </p>
         )}
         <AnimatePresence mode="popLayout" initial={false} custom={dir}>
